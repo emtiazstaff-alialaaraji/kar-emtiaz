@@ -33,8 +33,34 @@
     .mobile-nav-btn.active { color: #e11d48; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    input[type="date"], .date-ltr { direction: ltr !important; unicode-bidi: isolate; }
-    input[type="date"] { text-align: right; }
+    input[type="date"], .date-ltr { direction: ltr !important; unicode-bidi: isolate !important; text-align: left !important; white-space: nowrap; display: inline-block; }
+    input[type="date"] { text-align: left !important; direction: ltr !important; unicode-bidi: isolate !important; }
+    input[type="date"]::-webkit-datetime-edit,
+    input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    input[type="date"]::-webkit-datetime-edit-text,
+    input[type="date"]::-webkit-datetime-edit-month-field,
+    input[type="date"]::-webkit-datetime-edit-day-field,
+    input[type="date"]::-webkit-datetime-edit-year-field {
+      direction: ltr !important;
+      unicode-bidi: isolate !important;
+      text-align: left !important;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator { margin-inline-start: 6px; }
+    [dir="rtl"] .date-ltr, .date-ltr { direction: ltr !important; unicode-bidi: isolate !important; }
+    /* Arabic remains RTL; numeric date strings are isolated as LTR below. */
+    body { direction: rtl; }
+    input, select, textarea, button { max-width: 100%; }
+    img, canvas, svg { max-width: 100%; }
+    @media (max-width: 639px) {
+      header .max-w-6xl { padding-left: 10px; padding-right: 10px; }
+      main { width: 100%; padding-left: 10px !important; padding-right: 10px !important; }
+      .tab-panel { min-width: 0; }
+      .tab-panel > * { min-width: 0; }
+      input, select, textarea { min-width: 0; }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      main { max-width: 100% !important; padding-left: 16px !important; padding-right: 16px !important; }
+    }
 
     .print-watermark-wrap { position: relative; overflow: hidden; }
     .print-watermark-bg {
@@ -174,10 +200,6 @@
         <button id="btnThemeToggle" type="button" title="الوضع الليلي/النهاري" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center transition">
           <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
           <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4"></i>
-        </button>
-        <button id="btnExportCsv" type="button" class="manager-only shrink-0 px-3 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition">
-          <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Excel</span>
         </button>
         <button id="btnExportBackup" type="button" class="manager-only shrink-0 px-3 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -380,9 +402,12 @@
           <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-rose-600"></i><span>تنظيم العمل والتبليغات</span></h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">توزيع الفنيين على المواقع وإرسال إشعار فوري لهم داخل التطبيق وعبر واتساب</p>
         </div>
-        <button type="button" id="btnBroadcastScheduleWa" class="manager-only px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-          <i data-lucide="send" class="w-4 h-4"></i><span>إرسال تبليغ الغد (واتساب)</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnDeleteAllSchedules" class="manager-only px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold">حذف كل التبليغات</button>
+          <button type="button" id="btnBroadcastScheduleWa" class="manager-only px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="send" class="w-4 h-4"></i><span>إرسال تبليغ الغد (واتساب)</span>
+          </button>
+        </div>
       </div>
 
       <div class="manager-only bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-4">
@@ -394,7 +419,7 @@
           <input type="hidden" id="schedEditId" value="" />
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">التاريخ</label>
-            <input id="schedDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" />
+            <input id="schedDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" lang="en-GB" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">الموقع</label>
@@ -447,7 +472,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">تاريخ الطلب (اليوم أو سابق)</label>
-            <input id="reqDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" />
+            <input id="reqDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" lang="en-GB" />
           </div>
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold text-slate-500 mb-1">اسم المادة أو العدة المطلوبة</label>
@@ -602,7 +627,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">التاريخ (اليوم أو سابق)</label>
-            <input id="shiftDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" />
+            <input id="shiftDate" type="date" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" lang="en-GB" />
             <div id="shiftDupDateHint" class="hidden mt-1 text-[10px] font-bold text-rose-600"></div>
           </div>
           <div>
@@ -651,12 +676,12 @@
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">مسؤول الصرفية (للعمل المشترك)</label>
             <select id="shiftExpenseOwnerId" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800"></select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-indigo-600 mb-1">إضافي / مكافأة (+ د.ع)</label>
+          <div class="manager-only">
+            <label class="block text-xs font-bold text-indigo-600 mb-1">إضافي / مكافأة (+ د.ع) — المدير فقط</label>
             <input id="shiftBonus" type="number" step="any" min="0" value="" placeholder="0 (اختياري)" class="w-full px-3.5 py-2.5 rounded-2xl border border-indigo-200 dark:border-indigo-800 text-sm bg-indigo-50/30 dark:bg-slate-800" />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-rose-600 mb-1">خصم / غرامة (− د.ع)</label>
+          <div class="manager-only">
+            <label class="block text-xs font-bold text-rose-600 mb-1">خصم / غرامة (− د.ع) — المدير فقط</label>
             <input id="shiftDeduction" type="number" step="any" min="0" value="" placeholder="0 (اختياري)" class="w-full px-3.5 py-2.5 rounded-2xl border border-rose-200 dark:border-rose-800 text-sm bg-rose-50/30 dark:bg-slate-800" />
           </div>
           <div class="sm:col-span-2 lg:col-span-2">
@@ -687,8 +712,8 @@
             </select>
             <select id="filterTech" class="flex-1 sm:flex-none px-3 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-slate-50 dark:bg-slate-800"><option value="all">كل الفنيين</option></select>
             <select id="filterSite" class="flex-1 sm:flex-none px-3 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-slate-50 dark:bg-slate-800"><option value="all">كل المواقع</option></select>
-            <input id="filterDateFrom" type="date" dir="ltr" title="من تاريخ" class="px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
-            <input id="filterDateTo" type="date" dir="ltr" title="إلى تاريخ" class="px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="filterDateFrom" type="date" dir="ltr" title="من تاريخ" class="px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
+            <input id="filterDateTo" type="date" dir="ltr" title="إلى تاريخ" class="px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
             <button id="btnClearWorkFilters" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-200">مسح</button>
           </div>
         </div>
@@ -717,7 +742,7 @@
           </div>
           <form id="advanceForm" class="grid grid-cols-2 gap-2">
             <select id="advTechId" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></select>
-            <input id="advDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="advDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
             <input id="advAmount" type="number" step="any" min="1" required placeholder="المبلغ (د.ع)" class="px-3 py-2 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-xs bg-emerald-50/30 dark:bg-slate-800" />
             <input id="advNote" type="text" placeholder="ملاحظة / سبب الدفعة" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <button type="submit" class="col-span-2 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">تسجيل سند تسليم سلفة / مبلغ</button>
@@ -737,7 +762,7 @@
           </div>
           <form id="sitePaymentForm" class="grid grid-cols-2 gap-2">
             <select id="spSiteId" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></select>
-            <input id="spDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="spDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
             <input id="spAmount" type="number" step="any" min="1" required placeholder="المبلغ المستلم (د.ع)" class="px-3 py-2 rounded-2xl border border-blue-200 dark:border-blue-800 text-xs bg-blue-50/30 dark:bg-slate-800" />
             <input id="spNote" type="text" placeholder="ملاحظة / رقم الدفعة" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <button type="submit" class="col-span-2 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">تسجيل سند قبض من المالك</button>
@@ -758,7 +783,7 @@
         </div>
         <form id="siteExpForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <select id="seSiteId" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></select>
-          <input id="seDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+          <input id="seDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
           <input id="seTitle" type="text" required placeholder="بيان الصرف (مثلاً: وقود / نقل)" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
           <input id="seAmount" type="number" step="any" min="0" required value="" placeholder="المبلغ (د.ع)" class="px-3 py-2 rounded-2xl border border-amber-200 dark:border-amber-800 text-xs bg-amber-50/30 dark:bg-slate-800" />
           <button type="submit" class="py-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">إضافة صرف عام</button>
@@ -783,7 +808,7 @@
           <h2 class="text-base font-extrabold flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-5 h-5 text-rose-600"></i><span>قوائم المواقع (مسددة / غير مسددة)</span></h2>
           <form id="invoiceForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <select id="invSiteId" required class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></select>
-            <input id="invDate" type="date" dir="ltr" required class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="invDate" type="date" dir="ltr" required class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
             <input id="invTitle" type="text" required placeholder="عنوان القائمة / المكتب" class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <input id="invAmount" type="number" step="any" min="0" required value="" placeholder="مبلغ القائمة" class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <select id="invStatus" class="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800 font-bold">
@@ -948,8 +973,8 @@
           <div><label class="block text-xs font-bold text-slate-500 mb-1">نوع التقرير</label><select id="repType" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 font-bold"><option value="comprehensive">تقرير شامل (الكل)</option><option value="technician">تقرير تفصيلي لفني</option><option value="site">تقرير تفصيلي لموقع</option><option value="supply">قائمة تجهيز مواد</option><option value="points">حساب نقاط الكهرباء</option></select></div>
           <div id="repEntityWrap" class="hidden"><label id="repEntityLabel" class="block text-xs font-bold text-slate-500 mb-1">اختر</label><select id="repEntityId" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800"></select></div>
           <div><label class="block text-xs font-bold text-slate-500 mb-1">التقريب في التصفية</label><select id="repRoundingMode" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 font-bold"><option value="exact">دقيق بدون تقريب</option><option value="nearest250">أقرب 250 د.ع</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-500 mb-1">من تاريخ</label><input id="repDateFrom" type="date" dir="ltr" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800" /></div>
-          <div><label class="block text-xs font-bold text-slate-500 mb-1">إلى تاريخ</label><input id="repDateTo" type="date" dir="ltr" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800" /></div>
+          <div><label class="block text-xs font-bold text-slate-500 mb-1">من تاريخ</label><input id="repDateFrom" type="date" dir="ltr" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800" lang="en-GB" /></div>
+          <div><label class="block text-xs font-bold text-slate-500 mb-1">إلى تاريخ</label><input id="repDateTo" type="date" dir="ltr" class="w-full px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800" lang="en-GB" /></div>
         </div>
       </div>
       <div id="printableReportArea" class="print-container bg-white text-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 max-w-4xl mx-auto"></div>
@@ -1038,7 +1063,10 @@
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
         <h3 class="text-base font-extrabold flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-rose-600"></i><span>الإشعارات والتبليغات</span></h3>
         <div class="flex items-center gap-2">
-          <button id="btnMarkAllNotifsRead" type="button" class="text-[11px] font-bold text-blue-600 hover:underline">تعليم الكل كمقروء</button>
+          <div class="flex items-center gap-3">
+            <button id="btnMarkAllNotifsRead" type="button" class="text-[11px] font-bold text-blue-600 hover:underline">تعليم الكل كمقروء</button>
+            <button id="btnDeleteAllNotifs" type="button" class="manager-only text-[11px] font-bold text-rose-600 hover:underline">حذف كل التبليغات</button>
+          </div>
           <button id="btnCloseNotifModal" type="button" class="text-xs font-bold text-slate-400 hover:text-rose-600">إغلاق</button>
         </div>
       </div>
@@ -1180,7 +1208,7 @@
     (function() {
       const STORAGE_KEY = 'imtiaz_elegant_v2';
       const CLOUD_URL_KEY = 'imtiaz_cloud_url';
-      const DEFAULT_CLOUD_URL = 'https://sijalat-e939d-default-rtdb.europe-west1.firebasedatabase.app/kadr_emtiaz.json';
+      const DEFAULT_CLOUD_URL = 'https://emtiazh-3bdf7-default-rtdb.firebaseio.com/kadr_emtiaz.json';
       const EMBEDDED_LOGO_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="50%" stop-color="#0f172a"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="#0f172a"/><path d="M64 12L20 30V60C20 89.2 38.8 111.5 64 118C89.2 111.5 108 89.2 108 60V30L64 12Z" fill="url(#g)" stroke="#e11d48" stroke-width="5"/><path d="M69 32L44 68H63L56 96L84 58H65L69 32Z" fill="#fb7185" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/></svg>`);
       const TODAY = new Date().toISOString().slice(0, 10);
       const TOMORROW = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -1650,17 +1678,20 @@
               : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800');
           const actionHint = n.type === 'shift' ? 'اضغط لفتح التسجيل ←' : (n.type === 'request' ? 'اضغط لفتح الطلبات ←' : (n.type === 'schedule' ? 'اضغط لفتح التبليغ ←' : ''));
           return `
-            <button type="button" data-notif-id="${escapeHtml(n.id)}" class="w-full text-right p-3 rounded-2xl border transition hover:brightness-95 cursor-pointer ${isRead ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 opacity-85' : colorCls} space-y-1">
-              <div class="flex items-start justify-between gap-2">
-                <div class="text-xs font-extrabold">${escapeHtml(n.title)}</div>
-                ${!isRead ? '<span class="w-2 h-2 rounded-full bg-rose-600 shrink-0 mt-1"></span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(n.body)}</div>
-              <div class="flex items-center justify-between text-[10px] text-slate-400">
-                <span>${fmtDateHtml(n.date)}</span>
-                ${actionHint ? `<span class="font-bold text-rose-600 dark:text-rose-400">${actionHint}</span>` : ''}
-              </div>
-            </button>`;
+            <div class="flex items-stretch gap-2">
+              <button type="button" data-notif-id="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-right p-3 rounded-2xl border transition hover:brightness-95 cursor-pointer ${isRead ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 opacity-85' : colorCls} space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-extrabold">${escapeHtml(n.title)}</div>
+                  ${!isRead ? '<span class="w-2 h-2 rounded-full bg-rose-600 shrink-0 mt-1"></span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(n.body)}</div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>${fmtDateHtml(n.date)}</span>
+                  ${actionHint ? `<span class="font-bold text-rose-600 dark:text-rose-400">${actionHint}</span>` : ''}
+                </div>
+              </button>
+              ${currentUser && currentUser.role === 'manager' ? `<button type="button" data-delete-notif="${escapeHtml(n.id)}" title="حذف التبليغ" class="shrink-0 self-center px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-bold">حذف</button>` : ''}
+            </div>`;
         }).join('') : '<div class="text-center text-xs text-slate-400 py-8">لا توجد إشعارات حالياً</div>';
       }
 
@@ -1701,7 +1732,7 @@
         if (!m) return iso;
         return `${m[3]}/${m[2]}/${m[1]}`;
       }
-      function fmtDateHtml(iso) { return `<span dir="ltr" class="date-ltr inline-block">${escapeHtml(fmtDateText(iso))}</span>`; }
+      function fmtDateHtml(iso) { return `<bdi dir="ltr" class="date-ltr">${escapeHtml(fmtDateText(iso))}</bdi>`; }
       function fmtRangeHtml(dFrom, dTo) {
         if (!dFrom && !dTo) return 'كل الفترات';
         if (dFrom && dTo) return `من ${fmtDateHtml(dFrom)} إلى ${fmtDateHtml(dTo)}`;
@@ -3058,9 +3089,29 @@
         const m = document.getElementById('notifModal'); m.classList.add('hidden'); m.classList.remove('flex');
       });
       document.getElementById('notifListContainer').addEventListener('click', (e) => {
+        const del = e.target.closest('button[data-delete-notif]');
+        if (del) {
+          e.preventDefault(); e.stopPropagation();
+          if (!currentUser || currentUser.role !== 'manager') return showToast('الحذف متاح للمدير فقط');
+          const id = del.dataset.deleteNotif;
+          openConfirm('حذف التبليغ', 'سيتم حذف هذا التبليغ من سجل الإشعارات. هل تريد المتابعة؟', () => {
+            state.notifications = (state.notifications || []).filter(n => n.id !== id);
+            saveState('تم حذف التبليغ'); renderNotificationsModal(); renderNotifBadge();
+          });
+          return;
+        }
         const btn = e.target.closest('button[data-notif-id]');
         if (!btn) return;
         handleNotificationClick(btn.dataset.notifId);
+      });
+      document.getElementById('btnDeleteAllNotifs').addEventListener('click', () => {
+        if (!currentUser || currentUser.role !== 'manager') return showToast('الحذف متاح للمدير فقط');
+        const total = (state.notifications || []).length;
+        if (!total) return showToast('لا توجد تبليغات لحذفها');
+        openConfirm('حذف كل التبليغات', `سيتم حذف جميع التبليغات والإشعارات (${total}) من التطبيق. هل تريد المتابعة؟`, () => {
+          state.notifications = [];
+          saveState('تم حذف جميع التبليغات'); renderNotificationsModal(); renderNotifBadge();
+        });
       });
       document.getElementById('dashNotificationsFeed').addEventListener('click', (e) => {
         const shBtn = e.target.closest('button[data-open-shift]');
@@ -3210,8 +3261,8 @@
           siteId: document.getElementById('shiftSiteId').value, date: sDate,
           timeIn: document.getElementById('shiftTimeIn').value, timeOut: document.getElementById('shiftTimeOut').value,
           payType, rate, status,
-          bonus: Number(document.getElementById('shiftBonus').value) || 0,
-          deduction: Number(document.getElementById('shiftDeduction').value) || 0,
+          bonus: isManager ? (Number(document.getElementById('shiftBonus').value) || 0) : (Number(existing && existing.bonus) || 0),
+          deduction: isManager ? (Number(document.getElementById('shiftDeduction').value) || 0) : (Number(existing && existing.deduction) || 0),
           expense: Number(document.getElementById('shiftExpense').value) || 0,
           expenseOwnerId: document.getElementById('shiftExpenseOwnerId').value || tid,
           received: Number(document.getElementById('shiftReceived').value) || 0,
@@ -3537,6 +3588,18 @@
           window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
         }
       });
+      document.getElementById('btnDeleteAllSchedules').addEventListener('click', () => {
+        if (!currentUser || currentUser.role !== 'manager') return showToast('الحذف متاح للمدير فقط');
+        const total = (state.schedules || []).length;
+        if (!total) return showToast('لا توجد تبليغات عمل لحذفها');
+        openConfirm('حذف جميع تبليغات العمل', `سيتم حذف جميع تبليغات توزيع العمل (${total}) نهائياً. هل تريد المتابعة؟`, () => {
+          state.schedules = [];
+          state.notifications = (state.notifications || []).filter(n => n.type !== 'schedule');
+          saveState('تم حذف جميع تبليغات العمل'); refreshAll();
+          const modal = document.getElementById('notifModal');
+          if (modal && !modal.classList.contains('hidden')) renderNotificationsModal();
+        });
+      });
       document.getElementById('btnBroadcastScheduleWa').addEventListener('click', () => {
         const items = state.schedules.filter(sc => sc.date === TOMORROW);
         const list = items.length ? items : state.schedules.slice(0, 5);
@@ -3659,7 +3722,7 @@
       });
       document.getElementById('btnResetDemoData').addEventListener('click', () => openConfirm('استعادة الافتراضي', 'سيتم استعادة البيانات الافتراضية؟', () => { state = normalizeState(getDefaultData()); saveState('تمت الاستعادة'); refreshAll(); }));
 
-      document.getElementById('btnExportCsv').addEventListener('click', () => {
+      document.getElementById('btnExportCsv')?.addEventListener('click', () => {
         const h = ['رقم الوصل', 'التاريخ', 'الفني', 'الموقع', 'النوع', 'الساعات', 'الأجر', 'الصرفيات', 'مسؤول الصرفية', 'الواصل', 'المتبقي', 'الحالة', 'ملاحظات'];
         const rows = state.shifts.map(sh => {
           const inc = isIncompleteShift(sh);
@@ -3800,6 +3863,14 @@
         const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         document.getElementById('dynamicManifestLink').href = URL.createObjectURL(mBlob);
       } catch (e) {}
+      // PWA offline support: cache the application shell and reusable static assets.
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register(new URL('./sw.js', location.href), { scope: './' })
+            .then(() => console.info('إمتياز: تم تسجيل Service Worker'))
+            .catch(err => console.warn('إمتياز: تعذر تسجيل Service Worker', err));
+        }, { once: true });
+      }
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
