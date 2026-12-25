@@ -779,12 +779,13 @@
       <div class="manager-only bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
         <div>
           <h3 class="text-sm font-extrabold">صرفيات الموقع العامة المستقلة</h3>
-          <p class="text-[11px] text-slate-400">مصاريف لا ترتبط بيوم عمل فني (نقل، وقود، ضيافة) وتدخل في كلفة الموقع فقط</p>
+          <p class="text-[11px] text-slate-400">سجّل الصرفيات العامة أو شراء العدة والمواد التشغيلية هنا؛ كلاهما يدخل في كلفة التنفيذ، بخلاف قوائم شراء مواد الموقع التي تبقى مستقلة.</p>
         </div>
         <form id="siteExpForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <select id="seSiteId" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></select>
           <input id="seDate" type="date" dir="ltr" required class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" lang="en-GB" />
-          <input id="seTitle" type="text" required placeholder="بيان الصرف (مثلاً: وقود / نقل)" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+          <select id="seCategory" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"><option value="expense">صرفيات عامة</option><option value="tools">شراء عدة / مواد تشغيلية</option></select>
+          <input id="seTitle" type="text" required placeholder="بيان الصرف (مثلاً: وقود / نقل / عدة)" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
           <input id="seAmount" type="number" step="any" min="0" required value="" placeholder="المبلغ (د.ع)" class="px-3 py-2 rounded-2xl border border-amber-200 dark:border-amber-800 text-xs bg-amber-50/30 dark:bg-slate-800" />
           <button type="submit" class="py-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">إضافة صرف عام</button>
         </form>
@@ -956,6 +957,21 @@
         <h3 class="text-sm font-extrabold">المواقع المؤرشفة (المكتملة / المعزولة)</h3>
         <div id="archiveSiteList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-rose-200 dark:border-rose-900 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>سلة المهملات</h3>
+            <p class="text-xs text-slate-500">كل السجلات والعمليات المحذوفة، مع إمكانية التعديل والاسترجاع والطباعة والمشاركة أو الحذف النهائي.</p>
+          </div>
+          <button id="btnEmptyTrash" type="button" class="manager-only px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">إفراغ السلة نهائياً</button>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <span id="trashCount" class="text-xs font-bold text-slate-500">0 عنصر</span>
+          <button id="btnRefreshTrash" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">تحديث</button>
+        </div>
+        <div id="trashList" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- TAB: REPORTS -->
@@ -988,6 +1004,7 @@
           <form id="techForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
             <input id="techName" type="text" required placeholder="اسم الفني" class="col-span-2 sm:col-span-2 px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <input id="techPhone" type="tel" placeholder="رقم الهاتف" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <textarea id="techNotes" rows="1" placeholder="ملاحظات عن الفني (اختياري)" class="col-span-2 sm:col-span-6 px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800"></textarea>
             <select id="techRole" class="px-2 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-bold bg-slate-50 dark:bg-slate-800">
               <option value="tech">فني</option>
               <option value="foreman">فورمن</option>
@@ -1009,6 +1026,9 @@
             <input id="siteName" type="text" required placeholder="اسم الموقع" class="sm:col-span-2 px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <input id="siteOwner" type="text" placeholder="صاحب الموقع" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
             <input id="sitePhone" type="tel" placeholder="الهاتف" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="siteLat" type="number" step="any" placeholder="خط العرض (اختياري)" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <input id="siteLng" type="number" step="any" placeholder="خط الطول (اختياري)" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" />
+            <button id="btnGetSiteLocation" type="button" class="px-3 py-2 rounded-2xl bg-blue-50 text-blue-700 text-xs font-bold">تحديد موقعي GPS</button>
             <input id="siteContractVal" type="number" step="any" min="0" placeholder="قيمة العقد / المقاولة المتفق عليها (اختياري)" class="sm:col-span-2 px-3 py-2 rounded-2xl border border-blue-200 dark:border-blue-800 text-xs bg-blue-50/30 dark:bg-slate-800" />
             <button type="submit" class="sm:col-span-2 py-2 rounded-2xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-bold">إضافة موقع</button>
           </form>
@@ -1142,6 +1162,7 @@
         </div>
         <div id="editEntityHourlyWrap" class="space-y-3">
           <div><label class="block text-xs font-bold text-slate-500 mb-1">رقم الهاتف</label><input id="editEntityTechPhone" type="tel" placeholder="07..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" /></div>
+          <div><label class="block text-xs font-bold text-slate-500 mb-1">ملاحظات الفني</label><textarea id="editEntityTechNotes" rows="3" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" placeholder="المهارات، الالتزامات، ملاحظات إدارية..."></textarea></div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">الصلاحية</label>
             <select id="editEntityRole" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800">
@@ -1162,6 +1183,10 @@
         <div id="editEntitySiteWrap" class="hidden space-y-3">
           <div><label class="block text-xs font-bold text-slate-500 mb-1">اسم صاحب الموقع</label><input id="editEntityOwner" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" /></div>
           <div><label class="block text-xs font-bold text-slate-500 mb-1">رقم هاتف صاحب الموقع</label><input id="editEntityPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs font-bold text-slate-500 mb-1">خط العرض GPS</label><input id="editEntityLat" type="number" step="any" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" /></div>
+            <div><label class="block text-xs font-bold text-slate-500 mb-1">خط الطول GPS</label><input id="editEntityLng" type="number" step="any" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800" /></div>
+          </div>
           <div><label class="block text-xs font-bold text-blue-600 mb-1">قيمة العقد / المقاولة (د.ع — اختياري)</label><input id="editEntityContractVal" type="number" step="any" min="0" class="w-full px-3.5 py-2.5 rounded-2xl border border-blue-200 dark:border-blue-800 text-sm bg-blue-50/30 dark:bg-slate-800" /></div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">حالة الموقع</label>
@@ -1352,6 +1377,7 @@
         if (!Array.isArray(p.advances)) p.advances = [];
         if (!Array.isArray(p.sitePayments)) p.sitePayments = [];
         if (!p.deletedIds || typeof p.deletedIds !== 'object') p.deletedIds = {};
+        if (!Array.isArray(p.trash)) p.trash = [];
         if (!Array.isArray(p.archivedTechSettlements)) p.archivedTechSettlements = [];
         if (!Array.isArray(p.archivedSites)) p.archivedSites = [];
         if (typeof p.settings.soundEnabled !== 'boolean') p.settings.soundEnabled = true;
@@ -1360,7 +1386,7 @@
         if (!p.pointRates || typeof p.pointRates !== 'object') p.pointRates = {};
         p.technicians.forEach((t, i) => {
           if (!t.pin) t.pin = DEFAULT_PINS[t.id] || String((i + 1) * 1111).slice(0, 4);
-          if (t.phone === undefined) t.phone = '';
+          if (t.phone === undefined) t.phone = ''; if (t.notes === undefined) t.notes = '';
           if (t.payType !== 'daily') t.payType = 'hourly';
           if (t.role !== 'foreman') t.role = 'tech';
         });
@@ -1427,6 +1453,106 @@
         'electricalPoints', 'electricalFixedItems', 'advances', 'sitePayments',
         'archivedTechSettlements', 'archivedSites'
       ];
+
+      const TRASH_LABELS = {
+        shifts: 'تسجيل يوم عمل', technicians: 'فني', sites: 'موقع', schedules: 'تبليغ عمل',
+        materialRequests: 'طلب مواد أو عدة', siteExpenses: 'مصاريف موقع عامة',
+        siteInvoices: 'قائمة تجهيز', supplyItems: 'مادة تجهيز', electricalPoints: 'نقاط كهرباء',
+        electricalFixedItems: 'عمل ثابت', advances: 'سلفة / دفعة فني', sitePayments: 'سند قبض من مالك',
+        notifications: 'إشعار', archivedTechSettlements: 'تصفية فني مؤرشفة', archivedSites: 'موقع مؤرشف'
+      };
+      function moveToTrash(collection, id) {
+        if (!currentUser || currentUser.role !== 'manager') return false;
+        const arr = state[collection];
+        if (!Array.isArray(arr)) return false;
+        const index = arr.findIndex(x => x && x.id === id);
+        if (index < 0) return false;
+        const record = arr[index];
+        state.trash = Array.isArray(state.trash) ? state.trash : [];
+        state.trash.unshift({
+          trashId: 'trash_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          collection, label: TRASH_LABELS[collection] || collection,
+          record: JSON.parse(JSON.stringify(record)),
+          deletedAt: new Date().toISOString(),
+          deletedBy: currentUser.name || 'المدير'
+        });
+        arr.splice(index, 1);
+        if (collection === 'advances' || collection === 'sitePayments') markDeleted(id);
+        return true;
+      }
+      function renderTrash() {
+        const wrap = document.getElementById('trashList');
+        if (!wrap) return;
+        const items = Array.isArray(state.trash) ? state.trash : [];
+        const count = document.getElementById('trashCount');
+        if (count) count.textContent = `${items.length} عنصر`;
+        if (!items.length) {
+          wrap.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">سلة المهملات فارغة</div>';
+          return;
+        }
+        wrap.innerHTML = items.map(item => {
+          const rec = item.record || {};
+          const summary = rec.voucherNo || rec.title || rec.name || rec.description || rec.note || rec.date || rec.id || 'سجل محذوف';
+          return `<div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0 flex-1"><div class="text-xs font-extrabold">${escapeHtml(item.label || 'عنصر محذوف')} — ${escapeHtml(summary)}</div>
+              <div class="text-[10px] text-slate-500 mt-1">حُذف بواسطة ${escapeHtml(item.deletedBy || '—')} • ${escapeHtml(new Date(item.deletedAt || Date.now()).toLocaleString('en-GB'))}</div></div>
+              <span class="text-[10px] text-rose-600 font-bold">محذوف</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-trash-action="restore" data-trash-id="${escapeHtml(item.trashId)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">استرجاع</button>
+              <button data-trash-action="edit" data-trash-id="${escapeHtml(item.trashId)}" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">تعديل</button>
+              <button data-trash-action="print" data-trash-id="${escapeHtml(item.trashId)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">طباعة</button>
+              <button data-trash-action="wa" data-trash-id="${escapeHtml(item.trashId)}" class="px-2.5 py-1.5 rounded-lg bg-green-50 text-green-700 text-[11px] font-bold">واتساب</button>
+              <button data-trash-action="delete" data-trash-id="${escapeHtml(item.trashId)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">حذف نهائي</button>
+            </div></div>`;
+        }).join('');
+      }
+      function trashItemText(item) {
+        return `${item.label || 'عنصر محذوف'}nتاريخ الحذف: ${item.deletedAt || '—'}\n${JSON.stringify(item.record || {}, null, 2)}`;
+      }
+      function handleTrashAction(action, trashId) {
+        if (!currentUser || currentUser.role !== 'manager') return showToast('سلة المهملات متاحة للمدير فقط');
+        const item = (state.trash || []).find(x => x.trashId === trashId);
+        if (!item) return showToast('العنصر غير موجود');
+        if (action === 'restore') {
+          const arr = state[item.collection];
+          if (!Array.isArray(arr)) return showToast('نوع السجل غير معروف');
+          if (arr.some(x => x.id === item.record.id)) return showToast('يوجد سجل بنفس الرقم؛ عدّل الرقم أو احذف النسخة الحالية أولاً');
+          arr.unshift(item.record);
+          if (state.deletedIds) delete state.deletedIds[item.record.id];
+          state.trash = state.trash.filter(x => x.trashId !== trashId);
+          saveState('تم استرجاع السجل'); refreshAll(); renderTrash(); return;
+        }
+        if (action === 'edit') {
+          const edited = window.prompt('عدّل بيانات السجل بصيغة JSON ثم اضغط موافق:', JSON.stringify(item.record, null, 2));
+          if (edited === null) return;
+          try {
+            const obj = JSON.parse(edited);
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !obj.id) throw new Error('invalid');
+            item.record = obj;
+            item.editedAt = new Date().toISOString();
+            saveState('تم تعديل بيانات العنصر في سلة المهملات'); renderTrash();
+          } catch (_) { showToast('صيغة JSON غير صحيحة أو رقم السجل مفقود'); }
+          return;
+        }
+        if (action === 'wa') {
+          const txt = `سجل محذوف من نظام إمتياز\n${trashItemText(item)}`;
+          window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank'); return;
+        }
+        if (action === 'print') {
+          const w = window.open('', '_blank');
+          if (!w) return showToast('اسمح بفتح النوافذ المنبثقة للطباعة');
+          w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>سجل محذوف</title><style>body{font-family:Arial,Tahoma,sans-serif;direction:rtl;padding:24px}pre{white-space:pre-wrap;direction:ltr;text-align:left;background:#f5f5f5;padding:12px}</style><h2>سلة مهملات إمتياز</h2><p>${escapeHtml(item.label || '')}</p><pre>${escapeHtml(JSON.stringify(item.record || {}, null, 2))}</pre></html>`);
+          w.document.close(); w.focus(); w.print(); return;
+        }
+        if (action === 'delete') {
+          openConfirm('حذف نهائي', 'لن يمكن استرجاع هذا السجل بعد الحذف النهائي. هل تريد المتابعة؟', () => {
+            state.trash = state.trash.filter(x => x.trashId !== trashId);
+            saveState('تم الحذف النهائي'); renderTrash();
+          });
+        }
+      }
 
       function markDeleted(id) {
         if (!id) return;
@@ -2373,6 +2499,7 @@
               <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs space-y-1">
                 <div><strong class="text-slate-500">الفنيون:</strong> <span class="font-bold">${escapeHtml(tNames)}</span></div>
                 ${sc.task ? `<div><strong class="text-slate-500">المهمة:</strong> ${escapeHtml(sc.task)}</div>` : ''}
+                ${(() => { const site = getSite(sc.siteId); return site.latitude != null && site.longitude != null ? `<a class="text-blue-600 font-bold" target="_blank" rel="noopener" href="https://maps.google.com/?q=${site.latitude},${site.longitude}">فتح موقع العمل على الخريطة</a>` : ''; })()}
               </div>
               ${!isManager ? '' : `<div class="flex items-center justify-end gap-2">
                 <button type="button" data-sched-action="wa" data-id="${escapeHtml(sc.id)}" class="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 text-xs font-bold">واتساب</button>
@@ -2397,7 +2524,8 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-base font-extrabold flex items-center gap-1.5"><span>${escapeHtml(t.name)}</span>${isForeman ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px]">فورمن</span>' : ''}</h3>
-                  <div class="text-xs text-slate-500 font-bold">الأجر: ${fmtMoney(t.hourly)} / ${payLbl}</div>
+                  <div class="text-xs text-slate-500 font-bold">الأجر: ${fmtMoney(t.hourly)} / ${payLbl}</div>${t.notes ? `<div class="text-[11px] text-slate-500 whitespace-pre-wrap">ملاحظات: ${escapeHtml(t.notes)}</div>` : ''}
+                  ${t.notes ? `<div class="mt-1 text-[11px] text-slate-500 whitespace-pre-wrap">ملاحظات: ${escapeHtml(t.notes)}</div>` : ''}
                 </div>
                 <div class="flex items-center gap-1">
                   <button type="button" data-edit-tech="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 text-[11px] font-bold">تعديل</button>
@@ -2433,13 +2561,29 @@
 
       function renderSiteHub() {
         const grid = document.getElementById('siteHubGrid'); if (!grid) return;
+        const totals = state.sites.reduce((a, site) => {
+          const shifts = state.shifts.filter(sh => sh.siteId === site.id && isCountableShift(sh));
+          const wages = shifts.reduce((v, sh) => v + getWage(sh), 0);
+          const dayExpenses = shifts.reduce((v, sh) => v + (Number(sh.expense) || 0), 0);
+          const extras = state.siteExpenses.filter(x => x.siteId === site.id).reduce((v, x) => v + (Number(x.amount) || 0), 0);
+          const cost = wages + dayExpenses + extras, contract = Number(site.contractValue) || 0;
+          a.cost += cost; a.contract += contract; a.profit += contract - cost; return a;
+        }, { cost: 0, contract: 0, profit: 0 });
+        let summary = document.getElementById('siteProfitSummary');
+        if (!summary) { summary = document.createElement('div'); summary.id = 'siteProfitSummary'; grid.parentElement.insertBefore(summary, grid); }
+        summary.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4';
+        summary.innerHTML = `<div class="rounded-2xl p-4 bg-slate-900 text-white"><div class="text-xs text-slate-300">إجمالي قيمة العقود</div><div class="text-lg font-extrabold">${fmtMoney(totals.contract)}</div></div><div class="rounded-2xl p-4 bg-amber-50 dark:bg-amber-950/40"><div class="text-xs text-amber-700">إجمالي كلفة التنفيذ</div><div class="text-lg font-extrabold">${fmtMoney(totals.cost)}</div></div><div class="rounded-2xl p-4 ${totals.profit >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'bg-rose-50 dark:bg-rose-950/40'}"><div class="text-xs">إجمالي صافي الربح التعاقدي</div><div class="text-lg font-extrabold">${fmtMoney(totals.profit)}</div></div>`;
         grid.innerHTML = state.sites.map(s => {
           const ss = state.shifts.filter(sh => sh.siteId === s.id && isCountableShift(sh));
           const hrs = ss.reduce((a, x) => a + (x.payType === 'daily' ? 0 : calcHours(x.timeIn, x.timeOut)), 0);
           const w = ss.reduce((a, x) => a + getWage(x), 0);
           const e = ss.reduce((a, x) => a + (Number(x.expense) || 0), 0);
           const ge = state.siteExpenses.filter(x => x.siteId === s.id).reduce((a, x) => a + (Number(x.amount) || 0), 0);
-          const unp = state.siteInvoices.filter(i => i.siteId === s.id && i.status === 'unpaid').reduce((a, i) => a + (Number(i.amount) || 0), 0);
+          const siteLists = state.siteInvoices.filter(i => i.siteId === s.id);
+          const unp = siteLists.filter(i => i.status === 'unpaid').reduce((a, i) => a + (Number(i.amount) || 0), 0);
+          const paidLists = siteLists.filter(i => i.status === 'paid').reduce((a, i) => a + (Number(i.amount) || 0), 0);
+          const totalLists = siteLists.reduce((a, i) => a + (Number(i.amount) || 0), 0);
+          const toolCost = state.siteExpenses.filter(x => x.siteId === s.id && x.category === 'tools').reduce((a, x) => a + (Number(x.amount) || 0), 0);
           const totalCost = w + e + ge;
           const cleanPhone = String(s.ownerPhone || '').replace(/\D/g, '');
           const waPhone = cleanPhone.startsWith('0') ? '964' + cleanPhone.slice(1) : cleanPhone;
@@ -2447,7 +2591,8 @@
           return `
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div class="flex items-start justify-between gap-2">
-                <div><h3 class="text-base font-extrabold">${escapeHtml(s.name)}</h3><div class="text-xs text-slate-500 font-bold">المالك: ${escapeHtml(s.ownerName || '—')}</div></div>
+                <div><h3 class="text-base font-extrabold">${escapeHtml(s.name)}</h3><div class="text-xs text-slate-500 font-bold">المالك: ${escapeHtml(s.ownerName || '—')}</div>
+                  ${s.latitude != null && s.longitude != null ? `<a class="text-[11px] text-blue-600 font-bold" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(s.latitude+','+s.longitude)}">فتح الموقع على الخريطة</a>` : '<div class="text-[11px] text-slate-400">لم يُحدد موقع GPS</div>'}</div>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'}">${escapeHtml(s.status || 'جاري العمل')}</span>
               </div>
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
@@ -2461,6 +2606,11 @@
               <div class="p-3 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
                 <div><div class="text-[10px] text-slate-300">إجمالي الكلفة (بدون القوائم)</div><div class="text-sm font-extrabold">${fmtMoney(totalCost)}</div></div>
                 <div class="text-left"><div class="text-[10px] text-rose-300">قوائم غير مسددة</div><div class="text-xs font-extrabold text-rose-400">${fmtMoney(unp)}</div></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/40"><div class="text-blue-600">إجمالي القوائم</div><strong>${fmtMoney(totalLists)}</strong></div>
+                <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><div class="text-emerald-600">المسددة</div><strong>${fmtMoney(paidLists)}</strong></div>
+                <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40"><div class="text-rose-600">غير المسددة</div><strong>${fmtMoney(unp)}</strong></div>
               </div>
               ${(() => {
                 const cv = Number(s.contractValue) || 0;
@@ -2731,7 +2881,7 @@
           <div class="print-watermark-wrap page-break-tech bg-white pb-4">${getWatermarkHtml()}<div class="print-content-layer">
             <div class="flex items-center justify-between border-b-2 ${isBW ? 'border-black' : 'border-slate-900'} pb-3 mb-4">
               <div class="flex items-center gap-3">${getPrintLogoHtml('w-12 h-12')}<div><h2 class="text-base sm:text-lg font-extrabold">${escapeHtml(state.settings.brandName)}</h2><p class="text-xs text-slate-600">${escapeHtml(state.settings.managerInfo)}</p></div></div>
-              <div class="text-left"><div class="text-sm font-extrabold ${isBW ? '' : 'keep-red text-rose-700'}">${overrideTitle || `كشف حساب الفني: ${escapeHtml(getTechName(techId))}`}</div><div class="text-[11px] text-slate-500">تاريخ الطباعة: ${fmtDateHtml(TODAY)} • الفترة: ${fmtRangeHtml(dFrom, dTo)} • ${state.settings.roundingMode === 'nearest250' ? 'تقريب لأقرب 250' : 'حساب دقيق'}</div></div>
+              <div class="text-left"><div class="text-sm font-extrabold ${isBW ? '' : 'keep-red text-rose-700'}">${overrideTitle || `كشف حساب الفني: ${escapeHtml(getTechName(techId))}`}</div>${(() => { const tech = state.technicians.find(t => t.id === techId); return tech && tech.notes ? `<div class="text-[11px] text-slate-600 mt-1">ملاحظات: ${escapeHtml(tech.notes)}</div>` : ''; })()}<div class="text-[11px] text-slate-500">تاريخ الطباعة: ${fmtDateHtml(TODAY)} • الفترة: ${fmtRangeHtml(dFrom, dTo)} • ${state.settings.roundingMode === 'nearest250' ? 'تقريب لأقرب 250' : 'حساب دقيق'}</div></div>
             </div>
             <div class="grid grid-cols-4 gap-2 mb-4">
               <div class="p-2.5 rounded-xl bg-slate-50 border"><div class="text-[11px] text-slate-500">الأجور (${Math.round(totalH * 100) / 100} س)</div><div class="text-sm font-extrabold">${fmtMoney(totalW)}</div></div>
@@ -3009,7 +3159,7 @@
           const t = state.technicians.find(x => x.id === id); if (!t) return;
           document.getElementById('editEntityTitle').textContent = 'تعديل بيانات الفني / الفورمن'; document.getElementById('editEntityNameLabel').textContent = 'الاسم';
           document.getElementById('editEntityName').value = t.name;
-          document.getElementById('editEntityTechPhone').value = t.phone || '';
+          document.getElementById('editEntityTechPhone').value = t.phone || ''; document.getElementById('editEntityTechNotes').value = t.notes || '';
           document.getElementById('editEntityRole').value = t.role === 'foreman' ? 'foreman' : 'tech';
           document.getElementById('editEntityPayType').value = t.payType === 'daily' ? 'daily' : 'hourly';
           document.getElementById('editEntityHourly').value = t.hourly || '';
@@ -3021,7 +3171,7 @@
           document.getElementById('editEntityName').value = s.name;
           document.getElementById('editEntityOwner').value = s.ownerName || '';
           document.getElementById('editEntityPhone').value = s.ownerPhone || '';
-          document.getElementById('editEntityContractVal').value = s.contractValue ? s.contractValue : '';
+          document.getElementById('editEntityContractVal').value = s.contractValue ? s.contractValue : ''; document.getElementById('editEntityLat').value = s.latitude ?? ''; document.getElementById('editEntityLng').value = s.longitude ?? '';
           document.getElementById('editEntitySiteStatus').value = s.status || 'جاري العمل';
           document.getElementById('editEntityHourlyWrap').classList.add('hidden'); document.getElementById('editEntitySiteWrap').classList.remove('hidden');
         }
@@ -3030,9 +3180,25 @@
       function closeEditEntityModal() { const m = document.getElementById('editEntityModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
       function refreshAll() {
-        applyTheme(); applyBrand(); populateDropdowns(); updateFormRate(); renderNotifBadge(); renderDashboard(); renderSchedules(); renderRequests(); renderTechHub(); renderSiteHub(); renderArchive(); renderMyTodayScheduleBanner(); renderAdvancesAndSitePayments(); renderWorkLog(); renderInvoicesAndSupply(); renderElectricalPoints(); renderSettings(); renderReport();
+        applyTheme(); applyBrand(); populateDropdowns(); updateFormRate(); renderNotifBadge(); renderDashboard(); renderSchedules(); renderRequests(); renderTechHub(); renderSiteHub(); renderArchive(); renderMyTodayScheduleBanner(); renderAdvancesAndSitePayments(); renderWorkLog(); renderInvoicesAndSupply(); renderElectricalPoints(); renderSettings(); renderReport(); renderTrash();
         if (window.lucide) lucide.createIcons();
       }
+
+      // Trash bin actions (manager-only).
+      document.getElementById('trashList').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-trash-action]');
+        if (!b) return;
+        handleTrashAction(b.dataset.trashAction, b.dataset.trashId);
+      });
+      document.getElementById('btnRefreshTrash').addEventListener('click', renderTrash);
+      document.getElementById('btnEmptyTrash').addEventListener('click', () => {
+        if (!currentUser || currentUser.role !== 'manager') return showToast('إفراغ السلة متاح للمدير فقط');
+        if (!(state.trash || []).length) return showToast('سلة المهملات فارغة');
+        openConfirm('إفراغ سلة المهملات', 'سيتم حذف جميع العناصر نهائياً ولا يمكن استرجاعها. هل تريد المتابعة؟', () => {
+          state.trash = [];
+          saveState('تم إفراغ سلة المهملات نهائياً'); renderTrash();
+        });
+      });
 
       // Login Events
       document.getElementById('roleBtnManager').addEventListener('click', () => {
@@ -3095,8 +3261,8 @@
           if (!currentUser || currentUser.role !== 'manager') return showToast('الحذف متاح للمدير فقط');
           const id = del.dataset.deleteNotif;
           openConfirm('حذف التبليغ', 'سيتم حذف هذا التبليغ من سجل الإشعارات. هل تريد المتابعة؟', () => {
-            state.notifications = (state.notifications || []).filter(n => n.id !== id);
-            saveState('تم حذف التبليغ'); renderNotificationsModal(); renderNotifBadge();
+            moveToTrash('notifications', id);
+            saveState('نُقل التبليغ إلى سلة المهملات'); renderNotificationsModal(); renderNotifBadge(); renderTrash();
           });
           return;
         }
@@ -3109,8 +3275,8 @@
         const total = (state.notifications || []).length;
         if (!total) return showToast('لا توجد تبليغات لحذفها');
         openConfirm('حذف كل التبليغات', `سيتم حذف جميع التبليغات والإشعارات (${total}) من التطبيق. هل تريد المتابعة؟`, () => {
-          state.notifications = [];
-          saveState('تم حذف جميع التبليغات'); renderNotificationsModal(); renderNotifBadge();
+          [...(state.notifications || [])].forEach(n => moveToTrash('notifications', n.id));
+          saveState('نُقلت جميع التبليغات إلى سلة المهملات'); renderNotificationsModal(); renderNotifBadge(); renderTrash();
         });
       });
       document.getElementById('dashNotificationsFeed').addEventListener('click', (e) => {
@@ -3205,7 +3371,7 @@
         const act = b.dataset.reqAction;
         if (act === 'del') {
           openConfirm('حذف الطلب', 'هل تريد حذف هذا الطلب؟', () => {
-            state.materialRequests = state.materialRequests.filter(x => x.id !== req.id);
+            moveToTrash('materialRequests', req.id);
             saveState('تم الحذف'); refreshAll();
           });
         } else {
@@ -3338,7 +3504,7 @@
           else if (btn.dataset.action === 'print') printSingleDay(sh);
           else if (btn.dataset.action === 'del') {
             if (currentUser && currentUser.role !== 'manager' && isApprovedShift(sh)) return showToast('لا يمكن حذف سجل تم اعتماده من قِبل المدير');
-            openConfirm('حذف السجل', `هل أنت متأكد من حذف الوصل ${sh.voucherNo || ''}؟`, () => { markDeleted(sh.id); state.shifts = state.shifts.filter(x => x.id !== sh.id); saveState('تم الحذف'); refreshAll(); });
+            openConfirm('حذف السجل', `هل أنت متأكد من حذف الوصل ${sh.voucherNo || ''}؟`, () => { markDeleted(sh.id); moveToTrash('shifts', sh.id); saveState('تم الحذف'); refreshAll(); });
           }
           else if (btn.dataset.action === 'edit') {
             if (currentUser && currentUser.role !== 'manager' && isApprovedShift(sh)) return showToast('لا يمكن تعديل سجل تم اعتماده من قِبل المدير');
@@ -3431,13 +3597,13 @@
       // Site Expenses Events
       document.getElementById('siteExpForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        state.siteExpenses.push({ id: 'se_' + Date.now(), siteId: document.getElementById('seSiteId').value, date: document.getElementById('seDate').value, title: document.getElementById('seTitle').value.trim(), amount: Number(document.getElementById('seAmount').value) || 0 });
+        state.siteExpenses.push({ id: 'se_' + Date.now(), siteId: document.getElementById('seSiteId').value, date: document.getElementById('seDate').value, title: document.getElementById('seTitle').value.trim(), category: document.getElementById('seCategory').value || 'expense', amount: Number(document.getElementById('seAmount').value) || 0 });
         document.getElementById('seTitle').value = ''; document.getElementById('seAmount').value = '';
         saveState('تم إضافة الصرف العام للموقع'); refreshAll();
       });
       document.getElementById('siteExpensesBody').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-del-se]'); if (!b) return;
-        state.siteExpenses = state.siteExpenses.filter(x => x.id !== b.dataset.delSe); saveState('تم الحذف'); refreshAll();
+        moveToTrash('siteExpenses', b.dataset.delSe); saveState('نُقلت المصروفات إلى سلة المهملات'); refreshAll(); renderTrash();
       });
 
       // Invoices & Supply Events
@@ -3461,7 +3627,7 @@
         const id = b.dataset.id, act = b.dataset.invAction;
         if (act === 'toggle') { const inv = state.siteInvoices.find(x => x.id === id); if (inv) { inv.status = inv.status === 'paid' ? 'unpaid' : 'paid'; saveState('تم تحديث الحالة'); refreshAll(); } }
         else if (act === 'img') { const inv = state.siteInvoices.find(x => x.id === id); if (inv && inv.imageDataUrl) { document.getElementById('imageModalTitle').textContent = inv.title; document.getElementById('imageModalSrc').src = inv.imageDataUrl; const m = document.getElementById('imageModal'); m.classList.remove('hidden'); m.classList.add('flex'); } }
-        else if (act === 'del') openConfirm('حذف القائمة', 'هل تريد حذف هذه القائمة؟', () => { state.siteInvoices = state.siteInvoices.filter(x => x.id !== id); saveState('تم الحذف'); refreshAll(); });
+        else if (act === 'del') openConfirm('حذف القائمة', 'هل تريد حذف هذه القائمة؟', () => { moveToTrash('siteInvoices', id); saveState('نُقلت القائمة إلى سلة المهملات'); refreshAll(); });
       });
       ['supplyOwnerName', 'supplyOwnerPhone'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => {
@@ -3484,7 +3650,7 @@
       document.getElementById('supplySiteFilter').addEventListener('change', () => { syncSupplyOwnerFields(); renderInvoicesAndSupply(); });
       document.getElementById('supplyListTableBody').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-del-supply]'); if (!b) return;
-        state.supplyItems = state.supplyItems.filter(x => x.id !== b.dataset.delSupply); saveState('تم الحذف'); renderInvoicesAndSupply();
+        moveToTrash('supplyItems', b.dataset.delSupply); saveState('نُقلت المادة إلى سلة المهملات'); renderInvoicesAndSupply(); renderTrash();
       });
 
       // Electrical Points Events
@@ -3505,7 +3671,7 @@
       });
       document.getElementById('pointsTableBody').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-del-point]'); if (!b) return;
-        state.electricalPoints = state.electricalPoints.filter(x => x.id !== b.dataset.delPoint); saveState('تم الحذف'); renderElectricalPoints();
+        moveToTrash('electricalPoints', b.dataset.delPoint); saveState('نُقلت النقطة إلى سلة المهملات'); renderElectricalPoints(); renderTrash();
       });
       document.getElementById('fixedWorkForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -3518,7 +3684,7 @@
       });
       document.getElementById('fixedWorksTableBody').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-del-fixed]'); if (!b) return;
-        state.electricalFixedItems = state.electricalFixedItems.filter(x => x.id !== b.dataset.delFixed); saveState('تم الحذف'); renderElectricalPoints();
+        moveToTrash('electricalFixedItems', b.dataset.delFixed); saveState('نُقل العمل الثابت إلى سلة المهملات'); renderElectricalPoints(); renderTrash();
       });
       document.getElementById('btnPrintPointsReport').addEventListener('click', () => {
         document.getElementById('repType').value = 'points'; updateRepEntity();
@@ -3574,7 +3740,7 @@
         const b = e.target.closest('button[data-sched-action]'); if (!b) return;
         const sc = state.schedules.find(x => x.id === b.dataset.id); if (!sc) return;
         if (b.dataset.schedAction === 'del') {
-          openConfirm('حذف التبليغ', 'هل تريد حذف هذا التبليغ؟', () => { state.schedules = state.schedules.filter(x => x.id !== sc.id); saveState('تم الحذف'); renderSchedules(); });
+          openConfirm('حذف التبليغ', 'هل تريد حذف هذا التبليغ؟', () => { moveToTrash('schedules', sc.id); saveState('نُقل التبليغ إلى سلة المهملات'); renderSchedules(); renderTrash(); });
         } else if (b.dataset.schedAction === 'edit') {
           document.getElementById('schedEditId').value = sc.id; document.getElementById('schedDate').value = sc.date || TOMORROW;
           document.getElementById('schedSiteId').value = sc.siteId; document.getElementById('schedTime').value = sc.time || '08:00';
@@ -3584,7 +3750,9 @@
           document.getElementById('btnCancelSchedEdit').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (b.dataset.schedAction === 'wa') {
           const tNames = (sc.techIds || []).map(id => getTechName(id)).join('، ') || 'غير محدد';
-          const txt = `📢 *تبليغ عمل — ${state.settings.brandName}*\n📅 التاريخ: \u200E${fmtDateText(sc.date)}\u200E\n📍 الموقع: ${getSiteName(sc.siteId)}\n⏰ وقت المباشرة: ${sc.time || '08:00'}\n👷 الفنيون: ${tNames}${sc.task ? `\n📝 المهمة: ${sc.task}` : ''}\nإدارة علي الأعرجي | 07810314048`;
+          const site = getSite(sc.siteId);
+          const mapLink = site.latitude != null && site.longitude != null ? `\nخريطة الموقع: https://maps.google.com/?q=${site.latitude},${site.longitude}` : '';
+          const txt = `تبليغ عمل — ${state.settings.brandName}\nالتاريخ: ${fmtDateText(sc.date)}\nالموقع: ${getSiteName(sc.siteId)}${mapLink}\nوقت المباشرة: ${sc.time || '08:00'}\nالفنيون: ${tNames}${sc.task ? `\nالمهمة: ${sc.task}` : ''}\nإدارة علي الأعرجي | 07810314048`;
           window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
         }
       });
@@ -3593,9 +3761,9 @@
         const total = (state.schedules || []).length;
         if (!total) return showToast('لا توجد تبليغات عمل لحذفها');
         openConfirm('حذف جميع تبليغات العمل', `سيتم حذف جميع تبليغات توزيع العمل (${total}) نهائياً. هل تريد المتابعة؟`, () => {
-          state.schedules = [];
-          state.notifications = (state.notifications || []).filter(n => n.type !== 'schedule');
-          saveState('تم حذف جميع تبليغات العمل'); refreshAll();
+          [...(state.schedules || [])].forEach(sc => moveToTrash('schedules', sc.id));
+          [...(state.notifications || []).filter(n => n.type === 'schedule')].forEach(n => moveToTrash('notifications', n.id));
+          saveState('نُقلت جميع تبليغات العمل إلى سلة المهملات'); refreshAll();
           const modal = document.getElementById('notifModal');
           if (modal && !modal.classList.contains('hidden')) renderNotificationsModal();
         });
@@ -3617,7 +3785,7 @@
         if (tog) { revealedPins[tog.dataset.togglePin] = !revealedPins[tog.dataset.togglePin]; renderTechHub(); return; }
         const stBtn = e.target.closest('button[data-settle-tech]'); if (stBtn) { settleTechAccount(stBtn.dataset.settleTech); return; }
         const eb = e.target.closest('button[data-edit-tech]'); if (eb) { openEditEntityModal('tech', eb.dataset.editTech); return; }
-        const db = e.target.closest('button[data-del-tech]'); if (db) { openConfirm('حذف الفني', 'هل تريد حذف هذا الفني؟', () => { state.technicians = state.technicians.filter(x => x.id !== db.dataset.delTech); saveState('تم الحذف'); refreshAll(); }); return; }
+        const db = e.target.closest('button[data-del-tech]'); if (db) { openConfirm('حذف الفني', 'هل تريد حذف هذا الفني؟', () => { moveToTrash('technicians', db.dataset.delTech); saveState('نُقل الفني إلى سلة المهملات'); refreshAll(); renderTrash(); }); return; }
         const wa = e.target.closest('button[data-wa-tech]'); if (wa) { openTechSettlementModal(wa.dataset.waTech); return; }
         const rp = e.target.closest('button[data-rep-type]'); if (rp) { document.getElementById('repType').value = 'technician'; updateRepEntity(); document.getElementById('repEntityId').value = rp.dataset.repId; switchTab('reports'); }
       });
@@ -3632,7 +3800,7 @@
           return;
         }
         const eb = e.target.closest('button[data-edit-site]'); if (eb) { openEditEntityModal('site', eb.dataset.editSite); return; }
-        const db = e.target.closest('button[data-del-site]'); if (db) { openConfirm('حذف الموقع', 'هل تريد حذف هذا الموقع؟', () => { state.sites = state.sites.filter(x => x.id !== db.dataset.delSite); saveState('تم الحذف'); refreshAll(); }); }
+        const db = e.target.closest('button[data-del-site]'); if (db) { openConfirm('حذف الموقع', 'هل تريد حذف هذا الموقع؟', () => { moveToTrash('sites', db.dataset.delSite); saveState('نُقل الموقع إلى سلة المهملات'); refreshAll(); renderTrash(); }); }
       });
 
       // Modals & Settings Events
@@ -3656,7 +3824,7 @@
         e.preventDefault();
         state.technicians.push({
           id: 't_' + Date.now(), name: document.getElementById('techName').value.trim(),
-          phone: document.getElementById('techPhone').value.trim(),
+          phone: document.getElementById('techPhone').value.trim(), notes: document.getElementById('techNotes').value.trim(),
           role: document.getElementById('techRole').value === 'foreman' ? 'foreman' : 'tech',
           payType: document.getElementById('techPayType').value || 'hourly',
           hourly: Number(document.getElementById('techHourly').value) || 0,
@@ -3664,18 +3832,28 @@
         });
         e.target.reset(); saveState('تمت إضافة الفني'); refreshAll();
       });
+      document.getElementById('btnGetSiteLocation').addEventListener('click', () => {
+        if (!navigator.geolocation) return showToast('المتصفح لا يدعم تحديد الموقع');
+        showToast('جارٍ تحديد موقع العمل...');
+        navigator.geolocation.getCurrentPosition(pos => {
+          document.getElementById('siteLat').value = pos.coords.latitude.toFixed(7);
+          document.getElementById('siteLng').value = pos.coords.longitude.toFixed(7);
+          showToast('تم تحديد إحداثيات الموقع');
+        }, err => showToast(err.code === 1 ? 'يرجى السماح للتطبيق بالوصول للموقع' : 'تعذر تحديد الموقع، تحقق من GPS'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      });
+
       document.getElementById('siteForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        state.sites.push({ id: 's_' + Date.now(), name: document.getElementById('siteName').value.trim(), ownerName: document.getElementById('siteOwner').value.trim(), ownerPhone: document.getElementById('sitePhone').value.trim(), contractValue: Number(document.getElementById('siteContractVal').value) || 0, status: 'جاري العمل', updatedAt: new Date().toISOString() });
+        state.sites.push({ id: 's_' + Date.now(), name: document.getElementById('siteName').value.trim(), ownerName: document.getElementById('siteOwner').value.trim(), ownerPhone: document.getElementById('sitePhone').value.trim(), contractValue: Number(document.getElementById('siteContractVal').value) || 0, latitude: document.getElementById('siteLat').value ? Number(document.getElementById('siteLat').value) : null, longitude: document.getElementById('siteLng').value ? Number(document.getElementById('siteLng').value) : null, status: 'جاري العمل', updatedAt: new Date().toISOString() });
         e.target.reset(); saveState('تمت إضافة الموقع'); refreshAll();
       });
       document.getElementById('techListContainer').addEventListener('click', (e) => {
         const eb = e.target.closest('button[data-edit-tech]'); if (eb) { openEditEntityModal('tech', eb.dataset.editTech); return; }
-        const db = e.target.closest('button[data-del-tech]'); if (db) { openConfirm('حذف الفني', 'هل تريد حذف هذا الفني؟', () => { state.technicians = state.technicians.filter(x => x.id !== db.dataset.delTech); saveState('تم الحذف'); refreshAll(); }); }
+        const db = e.target.closest('button[data-del-tech]'); if (db) { openConfirm('حذف الفني', 'هل تريد حذف هذا الفني؟', () => { moveToTrash('technicians', db.dataset.delTech); saveState('نُقل الفني إلى سلة المهملات'); refreshAll(); renderTrash(); }); }
       });
       document.getElementById('siteListContainer').addEventListener('click', (e) => {
         const eb = e.target.closest('button[data-edit-site]'); if (eb) { openEditEntityModal('site', eb.dataset.editSite); return; }
-        const db = e.target.closest('button[data-del-site]'); if (db) { openConfirm('حذف الموقع', 'هل تريد حذف هذا الموقع؟', () => { state.sites = state.sites.filter(x => x.id !== db.dataset.delSite); saveState('تم الحذف'); refreshAll(); }); }
+        const db = e.target.closest('button[data-del-site]'); if (db) { openConfirm('حذف الموقع', 'هل تريد حذف هذا الموقع؟', () => { moveToTrash('sites', db.dataset.delSite); saveState('نُقل الموقع إلى سلة المهملات'); refreshAll(); renderTrash(); }); }
       });
       document.getElementById('btnCloseEditEntity').addEventListener('click', closeEditEntityModal);
       document.getElementById('btnCancelEditEntity').addEventListener('click', closeEditEntityModal);
@@ -3684,7 +3862,7 @@
         if (type === 'tech') {
           const t = state.technicians.find(x => x.id === id);
           if (t) {
-            t.name = name; t.phone = document.getElementById('editEntityTechPhone').value.trim();
+            t.name = name; t.phone = document.getElementById('editEntityTechPhone').value.trim(); t.notes = document.getElementById('editEntityTechNotes').value.trim();
             t.role = document.getElementById('editEntityRole').value === 'foreman' ? 'foreman' : 'tech';
             t.payType = document.getElementById('editEntityPayType').value || 'hourly';
             t.hourly = Number(document.getElementById('editEntityHourly').value) || 0;
@@ -3694,7 +3872,7 @@
           const s = state.sites.find(x => x.id === id);
           if (s) {
             s.name = name; s.ownerName = document.getElementById('editEntityOwner').value.trim();
-            s.ownerPhone = document.getElementById('editEntityPhone').value.trim();
+            s.ownerPhone = document.getElementById('editEntityPhone').value.trim(); s.latitude = document.getElementById('editEntityLat').value === '' ? null : Number(document.getElementById('editEntityLat').value); s.longitude = document.getElementById('editEntityLng').value === '' ? null : Number(document.getElementById('editEntityLng').value);
             s.status = document.getElementById('editEntitySiteStatus').value || 'جاري العمل';
             s.contractValue = Number(document.getElementById('editEntityContractVal').value) || 0;
             s.updatedAt = new Date().toISOString();
@@ -3807,7 +3985,7 @@
         const b = e.target.closest('button[data-del-adv]'); if (!b) return;
         openConfirm('حذف السند', 'هل تريد حذف سند السلفة؟', () => {
           markDeleted(b.dataset.delAdv);
-          state.advances = state.advances.filter(x => x.id !== b.dataset.delAdv);
+          moveToTrash('advances', b.dataset.delAdv);
           saveState('تم الحذف'); refreshAll();
         });
       });
@@ -3831,7 +4009,7 @@
         const b = e.target.closest('button[data-del-sp]'); if (!b) return;
         openConfirm('حذف السند', 'هل تريد حذف سند القبض؟', () => {
           markDeleted(b.dataset.delSp);
-          state.sitePayments = state.sitePayments.filter(x => x.id !== b.dataset.delSp);
+          moveToTrash('sitePayments', b.dataset.delSp);
           saveState('تم الحذف'); refreshAll();
         });
       });
